@@ -29,11 +29,11 @@ A RESTful API built with FastAPI for managing work orders, featuring AI-powered 
 ```text
 work-order-tracker/
 ├── app/
-│   ├── __init__.py
-│   ├── main.py
-│   ├── models.py
-│   ├── schemas.py
-│   └── services.py
+   ├── __init__.py
+   ├── main.py
+   ├── models.py
+   ├── schemas.py
+   └── services.py
 ├── .env.example
 ├── .gitignore
 ├── .python-version

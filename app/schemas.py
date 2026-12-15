@@ -40,7 +40,7 @@ class WorkOrderResponse(BaseModel):
     
 
 class WorkOrderStatusUpdate(BaseModel):
-    status: WorkOrderStatus = Field(min_length=1)
+    status: WorkOrderStatus
     @field_validator("status", mode="before")
     @classmethod
     def normalize_status(cls, value):

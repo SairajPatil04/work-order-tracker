@@ -56,6 +56,3 @@ class WorkOrderSummaryRequest(BaseModel):
         if not value.strip():
             raise ValueError("Field cannot contain only whitespace")
         return value.strip()
-
-class WorkOrderSummaryResponse(BaseModel):
-    summary: str = Field(min_length=1)

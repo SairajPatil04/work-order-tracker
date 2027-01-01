@@ -31,10 +31,7 @@ def get_work_order_by_id(work_order_id: int):
     work_order = work_orders.get(work_order_id, None)
     return work_order
 
-def update_work_order_status(work_order_id: int, status: WorkOrderStatus):
-    work_order = work_orders.get(work_order_id, None)
-    if work_order is None:
-        return None
+def update_work_order_status(work_order: WorkOrderResponse, status: WorkOrderStatus):
     work_order["status"] = status
     work_order["updated_at"] = datetime.now(timezone.utc)
     return work_order

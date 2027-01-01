@@ -63,16 +63,24 @@ def get_work_order_endpoint(work_order_id: int):
     return work_order
 
 @app.patch("/work-orders/{work_order_id}/status", response_model=WorkOrderResponse)
-def update_work_order_endpoint(work_order_id: int, status: WorkOrderStatusUpdate):
-    updated = update_work_order_status(
-        work_order_id, status.status
-    )
-
-    if updated is None:
+def update_work_order_status_endpoint(work_order_id: int, status: WorkOrderStatusUpdate):
+    work_order = get_work_order_by_id(work_order_id)
+    
+    if work_order is None:
         raise HTTPException(
             status_code=404,
             detail="Work order not found"
         )
+        
+    if work_order["status"] == status.status:
+        raise HTTPException(
+            status_code=409,
+            detail="Work order already has the specified status"
+        )
+
+    updated = update_work_order_status(
+        work_order, status.status
+    )
 
     return updated
 

@@ -8,6 +8,8 @@ A RESTful API built with FastAPI for managing work orders, featuring AI-powered 
 - Retrieve all work orders.
 - Retrieve individual work orders by ID.
 - Update work-order status.
+- Set a priority when creating a work order.
+- Reassign a work order to another technician.
 - Validate request data using Pydantic.
 - Structured error handling.
 - AI-powered work-order summarization using Groq API.
@@ -15,7 +17,7 @@ A RESTful API built with FastAPI for managing work orders, featuring AI-powered 
 
 ## Technology Stack
 
-- Python 3.14.10
+- Python 3.14 or later
 - FastAPI
 - Pydantic
 - Groq API
@@ -46,7 +48,7 @@ work-order-tracker/
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/SairajPatil04/work-order-tracker.git
 cd work-order-tracker
 ```
 
@@ -64,7 +66,7 @@ Create a `.env` file in the project root and add:
 GROQ_API_KEY=your_groq_api_key_here
 ```
 
-Obtain your API key from the Groq developer console.
+Obtain your API key from the Groq developer console. The application will not start without a key.
 
 ### 4. Run the application
 
@@ -88,7 +90,36 @@ Interactive API documentation:
 | GET | `/work-orders` | Retrieve all work orders |
 | GET | `/work-orders/{work_order_id}` | Retrieve a work order |
 | PATCH | `/work-orders/{work_order_id}/status` | Update work-order status |
+| PATCH | `/work-orders/{work_order_id}/reassign` | Reassign the technician |
 | POST | `/work-orders/{work_order_id}/summarize` | Generate an AI summary |
+
+## Request Examples
+
+Create a work order (`POST /work-orders`):
+
+```json
+{
+  "title": "Replace air filters",
+  "description": "Replace the filters on the rooftop unit.",
+  "assigned_to": "Rahul Sharma",
+  "status": "Open",
+  "priority": "High"
+}
+```
+
+All fields are required except `priority`, which defaults to `Medium`.
+
+Update the status:
+
+```json
+{ "status": "In Progress" }
+```
+
+Reassign the technician:
+
+```json
+{ "assigned_to": "Priya Nair" }
+```
 
 ## Work Order Statuses
 
@@ -98,17 +129,45 @@ The API supports three statuses:
 - `In Progress`
 - `Completed`
 
+## Priorities
+
+`Low`, `Medium` (default) and `High`. Status and priority values ignore letter case and surrounding spaces.
+
+Priority can only be set when the work order is created.
+
 ## Error Handling
 
 The API provides structured error responses for:
 
 - Invalid request data (`422`)
 - Work order not found (`404`)
+- Status update to the current status (`409`)
+- Status change on a `Completed` work order (`409`)
+- Reassignment of a `Completed` work order (`409`)
+- Reassignment to the current technician (`409`)
 - External Groq API failures (`502` / `503`)
+
+Example:
+
+```json
+{
+  "error": "HTTP_ERROR",
+  "message": "Work order not found",
+  "status_code": 404
+}
+```
+
+Validation errors use `VALIDATION_ERROR` and add a `details` list.
 
 ## Storage
 
-Work orders are currently stored in an in-memory Python dictionary. Data is not persistent and will be lost when the application restarts.
+Work orders are currently stored in an in-memory Python dictionary. Data is not persistent and will be lost when the application restarts, including automatic reloads after a code change.
+
+## Known Limitations
+
+- No database.
+- No automated tests.
+- Technicians are identified by name only.
 
 ## License
 

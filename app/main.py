@@ -77,6 +77,12 @@ def update_work_order_status_endpoint(work_order_id: int, status: WorkOrderStatu
             status_code=409,
             detail="Work order already has the specified status"
         )
+    
+    if work_order["status"] == "Completed":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot update the status of a completed work order"
+        )
 
     updated = update_work_order_status(
         work_order, status.status

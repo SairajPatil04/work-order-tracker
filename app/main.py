@@ -1,13 +1,15 @@
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
+from fastapi.encoders import jsonable_encoder
 from app.models import (
     create_work_order,
     get_all_work_orders,
     get_work_order_by_id,
-    update_work_order_status
+    update_work_order_status,
+    reassign_technician
 )
-from app.schemas import WorkOrderCreate, WorkOrderResponse, WorkOrderStatusUpdate, WorkOrderSummaryResponse
+from app.schemas import WorkOrderCreate, WorkOrderResponse, WorkOrderStatusUpdate, WorkOrderReassignment, WorkOrderSummaryResponse
 from app.services import summarize_description
 
 
@@ -33,7 +35,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "error": "VALIDATION_ERROR",
             "message": "Invalid input data",
             "status_code": 422,
-            "details": exc.errors()
+            "details": jsonable_encoder(exc.errors())
         }
     )
 
@@ -80,3 +82,31 @@ def create_work_order_summary_endpoint(work_order_id : int):
     if work_order is None:
         raise HTTPException(status_code=404, detail="Work order not found")
     return {"summary": summarize_description(work_order["description"])}
+
+@app.patch("/work-orders/{work_order_id}/reassign", response_model=WorkOrderResponse)
+def reassign_technician_endpoint(work_order_id: int, reassignment: WorkOrderReassignment):
+    work_order = get_work_order_by_id(work_order_id)
+    
+    if work_order is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Work order not found"
+        )
+    
+    if work_order["status"] == "Completed":
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot reassign a completed work order"
+        )
+            
+    if work_order["assigned_to"] == reassignment.assigned_to:
+        raise HTTPException(
+            status_code=409,
+            detail="Technician is already assigned to this work order"
+        )
+
+    reassigned = reassign_technician(
+        work_order, reassignment.assigned_to
+    )
+
+    return reassigned

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.schemas import WorkOrderCreate, WorkOrderStatus
+from app.schemas import WorkOrderCreate, WorkOrderResponse, WorkOrderStatus, WorkOrderReassignment
 work_orders = {}
 
 next_id = 1
@@ -39,10 +39,7 @@ def update_work_order_status(work_order_id: int, status: WorkOrderStatus):
     work_order["updated_at"] = datetime.now(timezone.utc)
     return work_order
 
-def reassign_technician(work_order_id: int, technician: str):
-    work_order = work_orders.get(work_order_id, None)
-    if work_order is None:
-        return None
-    work_order["assigned_to"] = technician
+def reassign_technician(work_order: WorkOrderResponse, assigned_to: WorkOrderReassignment):
+    work_order["assigned_to"] = assigned_to
     work_order["updated_at"] = datetime.now(timezone.utc)
     return work_order

@@ -33,8 +33,6 @@ class WorkOrderCreate(BaseModel):
             return value.strip().title()
         return value
 
-
-
 class WorkOrderResponse(BaseModel):
     id: int
     title: str = Field(min_length=1)
